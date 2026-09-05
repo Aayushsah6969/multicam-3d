@@ -1,0 +1,17 @@
+.venv/
+
+__pycache__/
+*.py[cod]
+
+.env
+
+data/frames/*
+
+certificates/*.pem
+
+.idea/
+.vscode/
+
+.pytest_cache/
+
+*.log

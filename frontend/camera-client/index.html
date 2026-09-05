@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MultiCam-3D Camera</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+
+<body class="min-h-screen bg-slate-100 text-slate-900">
+
+    <main
+        class="mx-auto min-h-screen max-w-6xl p-4 sm:p-6 lg:p-8"
+    >
+
+        <!-- HEADER -->
+
+        <header
+            class="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+
+            <div>
+
+                <p
+                    class="text-sm font-semibold tracking-widest text-cyan-600"
+                >
+                    MULTICAM-3D
+                </p>
+
+                <h1
+                    class="mt-1 text-2xl font-bold sm:text-3xl"
+                >
+                    Smartphone Camera
+                </h1>
+
+                <p
+                    class="mt-1 text-sm text-slate-500"
+                >
+                    Connect this device as a live camera.
+                    The server assigns the camera slot automatically.
+                </p>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div
+                class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+            >
+
+                <span
+                    id="statusDot"
+                    class="h-3 w-3 rounded-full bg-slate-400"
+                ></span>
+
+                <div>
+
+                    <p
+                        id="statusText"
+                        class="font-semibold"
+                    >
+                        Ready
+                    </p>
+
+                    <p
+                        id="statusDetail"
+                        class="text-xs text-slate-500"
+                    >
+                        Camera is not streaming.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- MAIN GRID -->
+
+        <section
+            class="grid gap-6 lg:grid-cols-[1fr_280px]"
+        >
+
+            <!-- CAMERA PREVIEW -->
+
+            <div
+                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            >
+
+                <div
+                    class="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5"
+                >
+
+                    <div>
+
+                        <h2 class="font-semibold">
+                            Camera Preview
+                        </h2>
+
+                        <p
+                            class="text-xs text-slate-500"
+                        >
+                            Local preview from this device
+                        </p>
+
+                    </div>
+
+                    <span
+                        id="previewLabel"
+                        class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500"
+                    >
+                        IDLE
+                    </span>
+
+                </div>
+
+
+                <div
+                    class="relative flex min-h-[55vh] items-center justify-center bg-slate-900 sm:min-h-[65vh]"
+                >
+
+                    <video
+                        id="localVideo"
+                        class="h-full w-full object-contain"
+                        autoplay
+                        muted
+                        playsinline
+                    ></video>
+
+
+                    <div
+                        id="previewPlaceholder"
+                        class="absolute inset-0 flex flex-col items-center justify-center text-center text-slate-400"
+                    >
+
+                        <svg
+                            class="mb-4 h-14 w-14"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d="M3 8l2-3h4l2 3h8a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2z"
+                            ></path>
+
+                            <circle
+                                cx="12"
+                                cy="13"
+                                r="3"
+                                stroke-width="1.5"
+                            ></circle>
+
+                        </svg>
+
+                        <p class="font-medium">
+                            Camera preview will appear here
+                        </p>
+
+                        <p
+                            class="mt-1 text-sm text-slate-500"
+                        >
+                            Press Start Camera to begin.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTROL PANEL -->
+
+            <aside
+                class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+
+                <h2 class="font-semibold">
+                    Camera Control
+                </h2>
+
+
+                <!-- ASSIGNED CAMERA -->
+
+                <div
+                    class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                >
+
+                    <p
+                        class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                    >
+                        Assigned Camera
+                    </p>
+
+                    <p
+                        id="cameraId"
+                        class="mt-2 text-2xl font-bold text-cyan-600"
+                    >
+                        Not connected
+                    </p>
+
+                </div>
+
+
+                <!-- CONNECTION INFO -->
+
+                <div
+                    class="mt-4 space-y-3 rounded-xl border border-slate-200 p-4"
+                >
+
+                    <div
+                        class="flex items-center justify-between"
+                    >
+
+                        <span
+                            class="text-sm text-slate-500"
+                        >
+                            Server
+                        </span>
+
+                        <span
+                            id="serverConnection"
+                            class="font-medium text-slate-500"
+                        >
+                            Offline
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="flex items-center justify-between"
+                    >
+
+                        <span
+                            class="text-sm text-slate-500"
+                        >
+                            WebRTC
+                        </span>
+
+                        <span
+                            id="webrtcConnection"
+                            class="font-medium text-slate-500"
+                        >
+                            —
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="mt-5 space-y-3">
+
+                    <button
+                        id="startButton"
+                        class="w-full rounded-xl bg-cyan-600 px-4 py-3 font-semibold text-white transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Start Camera
+                    </button>
+
+
+                    <button
+                        id="stopButton"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled
+                    >
+                        Stop Camera
+                    </button>
+
+                </div>
+
+
+                <p
+                    class="mt-5 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500"
+                >
+                    The assigned camera slot remains fixed while this
+                    connection is active. If the server connection is lost,
+                    the camera automatically stops.
+                </p>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+
+    <script src="/app.js"></script>
+
+</body>
+
+</html>

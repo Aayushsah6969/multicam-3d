@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MultiCam-3D Monitor</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+
+<body class="min-h-screen bg-slate-100 text-slate-900">
+
+    <main
+        class="mx-auto max-w-7xl p-4 md:p-8"
+    >
+
+        <!-- HEADER -->
+
+        <header
+            class="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-center md:justify-between"
+        >
+
+            <div>
+
+                <p
+                    class="text-sm font-semibold tracking-widest text-cyan-600"
+                >
+                    MULTICAM-3D
+                </p>
+
+                <h1
+                    class="mt-1 text-3xl font-bold"
+                >
+                    Live Camera Monitor
+                </h1>
+
+                <p
+                    class="mt-2 text-sm text-slate-500"
+                >
+                    Real-time monitoring of connected
+                    smartphone cameras.
+                </p>
+
+            </div>
+
+
+            <div
+                class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+            >
+
+                <div
+                    class="flex items-center gap-3"
+                >
+
+                    <span
+                        id="monitorIndicator"
+                        class="h-3 w-3 rounded-full bg-red-500"
+                    ></span>
+
+                    <div>
+
+                        <p
+                            class="text-xs font-semibold tracking-wide text-slate-500"
+                        >
+                            MONITOR CONNECTION
+                        </p>
+
+                        <p
+                            id="monitorStatus"
+                            class="font-semibold"
+                        >
+                            Connecting...
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- SUMMARY -->
+
+        <section
+            class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+
+            <div
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+
+                <p
+                    class="text-sm text-slate-500"
+                >
+                    Connected Cameras
+                </p>
+
+                <p
+                    id="connectedCount"
+                    class="mt-2 text-3xl font-bold"
+                >
+                    0 / —
+                </p>
+
+            </div>
+
+
+            <div
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+
+                <p
+                    class="text-sm text-slate-500"
+                >
+                    Total Frames Received
+                </p>
+
+                <p
+                    id="totalFrames"
+                    class="mt-2 text-3xl font-bold"
+                >
+                    0
+                </p>
+
+            </div>
+
+
+            <div
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+
+                <p
+                    class="text-sm text-slate-500"
+                >
+                    Maximum Cameras
+                </p>
+
+                <p
+                    id="maxCameras"
+                    class="mt-2 text-3xl font-bold"
+                >
+                    —
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CAMERA GRID -->
+
+        <section
+            id="cameraGrid"
+            class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+        >
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer
+            class="mt-8 border-t border-slate-200 pt-5 text-sm text-slate-500"
+        >
+
+            Event-driven monitoring via WebSocket
+
+            <span class="mx-2">•</span>
+
+            Last update:
+
+            <span id="lastUpdate">
+                —
+            </span>
+
+        </footer>
+
+    </main>
+
+
+    <script src="/monitor.js"></script>
+
+</body>
+
+</html>
