@@ -111,7 +111,7 @@ function createCameraCard(
 
 
             <div
-                class="grid grid-cols-3 border-t border-slate-200"
+                class="grid grid-cols-2 border-t border-slate-200 sm:grid-cols-4"
             >
 
                 <div class="p-3">
@@ -133,7 +133,27 @@ function createCameraCard(
 
 
                 <div
-                    class="border-x border-slate-200 p-3"
+                    class="border-l border-slate-200 p-3"
+                >
+
+                    <p
+                        class="text-xs font-medium text-slate-500"
+                    >
+                        LATENCY
+                    </p>
+
+                    <p
+                        id="${cameraId}-latency"
+                        class="mt-1 font-semibold"
+                    >
+                        —
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="border-t border-slate-200 p-3 sm:border-l sm:border-t-0"
                 >
 
                     <p
@@ -152,7 +172,9 @@ function createCameraCard(
                 </div>
 
 
-                <div class="p-3">
+                <div
+                    class="border-l border-t border-slate-200 p-3 sm:border-t-0"
+                >
 
                     <p
                         class="text-xs font-medium text-slate-500"
@@ -187,6 +209,7 @@ function initializeCameraGrid(
 
     cameraGrid.innerHTML = "";
 
+
     for (
         let index = 1;
         index <= maxCameras;
@@ -195,6 +218,7 @@ function initializeCameraGrid(
 
         const cameraId =
             `camera_${index}`;
+
 
         cameraGrid.insertAdjacentHTML(
             "beforeend",
@@ -261,6 +285,11 @@ function updateCamera(
             `${cameraId}-fps`
         );
 
+    const latency =
+        document.getElementById(
+            `${cameraId}-latency`
+        );
+
     const frames =
         document.getElementById(
             `${cameraId}-frames`
@@ -303,9 +332,9 @@ function updateCamera(
 
         badge.className =
             (
-                "rounded-full bg-slate-800 " +
+                "rounded-full bg-slate-100 " +
                 "px-3 py-1 text-xs font-semibold " +
-                "text-slate-400"
+                "text-slate-500"
             );
 
         connection.textContent =
@@ -318,9 +347,9 @@ function updateCamera(
 
         badge.className =
             (
-                "rounded-full bg-emerald-500/20 " +
+                "rounded-full bg-emerald-100 " +
                 "px-3 py-1 text-xs font-semibold " +
-                "text-emerald-400"
+                "text-emerald-700"
             );
 
         connection.textContent =
@@ -333,9 +362,9 @@ function updateCamera(
 
         badge.className =
             (
-                "rounded-full bg-yellow-500/20 " +
+                "rounded-full bg-yellow-100 " +
                 "px-3 py-1 text-xs font-semibold " +
-                "text-yellow-400"
+                "text-yellow-700"
             );
 
         connection.textContent =
@@ -351,6 +380,17 @@ function updateCamera(
     fps.textContent =
         fpsValue > 0
             ? `${fpsValue.toFixed(1)}`
+            : "—";
+
+
+    const latencyValue =
+        camera.latency_ms;
+
+    latency.textContent =
+        Number.isFinite(
+            latencyValue
+        )
+            ? `${latencyValue.toFixed(1)} ms`
             : "—";
 
 
@@ -407,7 +447,6 @@ function updateDashboard(
         data.max_cameras;
 
 
-    // Rebuild only if configuration changed.
     if (
         cameraGrid.children.length !==
         maxCameras
@@ -560,27 +599,20 @@ function connectMonitor() {
 
     monitorSocket.onclose = () => {
 
-    console.warn(
-        "Monitor WebSocket disconnected"
-    );
+        console.warn(
+            "Monitor WebSocket disconnected"
+        );
 
-    handleServerDisconnected();
+        setMonitorConnected(
+            false
+        );
 
-};
+        handleServerDisconnected();
 
-monitorSocket.onerror = error => {
-
-    console.error(
-        "Monitor WebSocket error:",
-        error
-    );
-
-};
+    };
 
 }
 
-
-connectMonitor();
 
 function handleServerDisconnected() {
 
@@ -588,43 +620,19 @@ function handleServerDisconnected() {
         "Monitor lost connection to server"
     );
 
-    const monitorIndicator =
-        document.getElementById(
-            "monitorIndicator"
-        );
 
-    const monitorStatus =
-        document.getElementById(
-            "monitorStatus"
-        );
+    connectedCountElement.textContent =
+        "0 / —";
 
-    if (monitorIndicator) {
+    totalFramesElement.textContent =
+        "0";
 
-        monitorIndicator.className =
-            "h-3 w-3 rounded-full bg-red-500";
+    maxCamerasElement.textContent =
+        "—";
 
-    }
+    lastUpdate.textContent =
+        "Server disconnected";
 
-    if (monitorStatus) {
-
-        monitorStatus.textContent =
-            "Server Offline";
-
-    }
-
-
-    // Reset summary information
-
-    connectedCount.textContent = "0 / —";
-
-    totalFrames.textContent = "0";
-
-    maxCameras.textContent = "—";
-
-    lastUpdate.textContent = "Server disconnected";
-
-
-    // Clear every camera card
 
     const cameraCards =
         cameraGrid.querySelectorAll(
@@ -635,7 +643,7 @@ function handleServerDisconnected() {
     cameraCards.forEach(
         card => {
 
-            const cardId =
+            const cameraId =
                 card.id.replace(
                     "-card",
                     ""
@@ -644,117 +652,89 @@ function handleServerDisconnected() {
 
             const frame =
                 document.getElementById(
-                    `${cardId}-frame`
+                    `${cameraId}-frame`
                 );
-
 
             const emptyState =
                 document.getElementById(
-                    `${cardId}-empty`
+                    `${cameraId}-empty`
                 );
-
 
             const badge =
                 document.getElementById(
-                    `${cardId}-badge`
+                    `${cameraId}-badge`
                 );
-
 
             const connection =
                 document.getElementById(
-                    `${cardId}-connection`
+                    `${cameraId}-connection`
                 );
-
 
             const fps =
                 document.getElementById(
-                    `${cardId}-fps`
+                    `${cameraId}-fps`
                 );
 
+            const latency =
+                document.getElementById(
+                    `${cameraId}-latency`
+                );
 
             const frames =
                 document.getElementById(
-                    `${cardId}-frames`
+                    `${cameraId}-frames`
                 );
-
 
             const webrtc =
                 document.getElementById(
-                    `${cardId}-webrtc`
+                    `${cameraId}-webrtc`
                 );
 
 
-            // Remove the frozen image
+            frame.removeAttribute(
+                "src"
+            );
 
-            if (frame) {
+            frame.classList.add(
+                "hidden"
+            );
 
-                frame.removeAttribute(
-                    "src"
+            emptyState.classList.remove(
+                "hidden"
+            );
+
+
+            badge.textContent =
+                "OFFLINE";
+
+            badge.className =
+                (
+                    "rounded-full bg-red-100 " +
+                    "px-3 py-1 text-xs font-semibold " +
+                    "text-red-700"
                 );
 
-                frame.classList.add(
-                    "hidden"
-                );
 
-            }
+            connection.textContent =
+                "Server unavailable";
 
 
-            // Restore "no frame" state
+            fps.textContent =
+                "—";
 
-            if (emptyState) {
+            latency.textContent =
+                "—";
 
-                emptyState.classList.remove(
-                    "hidden"
-                );
+            frames.textContent =
+                "0";
 
-            }
-
-
-            // Reset badge
-
-            if (badge) {
-
-                badge.textContent =
-                    "AVAILABLE";
-
-                badge.className =
-                    (
-                        "rounded-full bg-slate-100 " +
-                        "px-3 py-1 text-xs font-semibold " +
-                        "text-slate-500"
-                    );
-
-            }
-
-
-            // Reset information
-
-            if (connection) {
-
-                connection.textContent =
-                    "Server unavailable";
-
-            }
-
-            if (fps) {
-
-                fps.textContent = "—";
-
-            }
-
-            if (frames) {
-
-                frames.textContent = "0";
-
-            }
-
-            if (webrtc) {
-
-                webrtc.textContent = "—";
-
-            }
+            webrtc.textContent =
+                "—";
 
         }
     );
 
 }
+
+
+connectMonitor();

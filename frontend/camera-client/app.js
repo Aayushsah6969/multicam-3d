@@ -65,6 +65,11 @@ const HEARTBEAT_INTERVAL = 5000;
 const SERVER_TIMEOUT = 15000;
 
 
+const LATENCY_INTERVAL = 3000;
+
+let latencyTimer = null;
+
+
 // --------------------------------------------------
 // STATUS UI
 // --------------------------------------------------
@@ -86,9 +91,8 @@ function setStatus(
     };
 
     statusDot.className =
-        `h-3 w-3 rounded-full ${
-            colors[state] ||
-            colors.idle
+        `h-3 w-3 rounded-full ${colors[state] ||
+        colors.idle
         }`;
 
 }
@@ -399,7 +403,7 @@ function connectControlSocket() {
 
             const protocol =
                 window.location.protocol ===
-                "https:"
+                    "https:"
                     ? "wss:"
                     : "ws:";
 
@@ -426,6 +430,8 @@ function connectControlSocket() {
                 recordServerActivity();
 
                 startHeartbeat();
+
+                startLatencyMeasurement();
 
                 setServerConnection(
                     "Connected",
@@ -478,6 +484,34 @@ function connectControlSocket() {
                         ) {
 
                             sendHeartbeat();
+
+                        }
+
+
+                        else if (
+                            data.type === "latency_pong"
+                        ) {
+
+                            const clientTime =
+                                Number(
+                                    data.client_time
+                                );
+
+                            if (
+                                Number.isFinite(
+                                    clientTime
+                                )
+                            ) {
+
+                                const latencyMs =
+                                    Date.now() -
+                                    clientTime;
+
+                                reportLatency(
+                                    latencyMs
+                                );
+
+                            }
 
                         }
 
@@ -576,6 +610,89 @@ function stopHeartbeat() {
 
 }
 
+
+// --------------------------------------------------
+// LATENCY MEASUREMENT
+// --------------------------------------------------
+
+function sendLatencyPing() {
+
+    if (
+        controlSocket === null ||
+        controlSocket.readyState !==
+        WebSocket.OPEN
+    ) {
+        return;
+    }
+
+
+    controlSocket.send(
+        JSON.stringify({
+            type: "latency_ping",
+            client_time: Date.now(),
+        })
+    );
+
+}
+
+
+function reportLatency(
+    latencyMs,
+) {
+
+    if (
+        controlSocket === null ||
+        controlSocket.readyState !==
+        WebSocket.OPEN
+    ) {
+        return;
+    }
+
+
+    controlSocket.send(
+        JSON.stringify({
+            type: "latency_report",
+            latency_ms: latencyMs,
+            measured_at: Date.now(),
+        })
+    );
+
+}
+
+
+function startLatencyMeasurement() {
+
+    stopLatencyMeasurement();
+
+
+    // Take one measurement immediately.
+    sendLatencyPing();
+
+
+    latencyTimer =
+        setInterval(
+            sendLatencyPing,
+            LATENCY_INTERVAL,
+        );
+
+}
+
+
+function stopLatencyMeasurement() {
+
+    if (
+        latencyTimer !== null
+    ) {
+
+        clearInterval(
+            latencyTimer
+        );
+
+        latencyTimer = null;
+
+    }
+
+}
 
 // --------------------------------------------------
 // WEBRTC
@@ -703,12 +820,12 @@ async function createWebRTCConnection() {
                 session_id: sessionId,
                 sdp:
                     peerConnection
-                    .localDescription
-                    .sdp,
+                        .localDescription
+                        .sdp,
                 type:
                     peerConnection
-                    .localDescription
-                    .type,
+                        .localDescription
+                        .type,
             }),
         }
     );
@@ -1012,7 +1129,8 @@ async function stopCamera() {
 async function cleanupLocalResources() {
 
     stopHeartbeat();
-    stopServerWatchdog();
+stopLatencyMeasurement();
+stopServerWatchdog();
 
 
     if (

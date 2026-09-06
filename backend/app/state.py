@@ -31,6 +31,15 @@ class CameraState:
     frames_received: int = 0
     estimated_fps: float = 0.0
 
+    # Control-channel latency.
+    latency_ms: float | None = None
+    last_latency_time: float | None = None
+
+    # Keep recent samples for a stable rolling average.
+    latency_samples: list[float] = field(
+        default_factory=list
+    )
+
     last_frame_time: float | None = None
     last_heartbeat: float | None = None
 
@@ -183,6 +192,11 @@ class MultiCamState:
 
             camera.latest_frame = None
 
+            # Clear latency data.
+            camera.latency_ms = None
+            camera.last_latency_time = None
+            camera.latency_samples.clear()
+
             self.notify_monitor_update()
 
             return True
@@ -260,6 +274,12 @@ class MultiCamState:
         camera.websocket_connected = connected
         camera.last_heartbeat = time.time()
 
+        if not connected:
+
+            camera.latency_ms = None
+            camera.last_latency_time = None
+            camera.latency_samples.clear()
+
         self.notify_monitor_update()
 
         return True
@@ -280,6 +300,55 @@ class MultiCamState:
         camera = self.cameras[camera_id]
 
         camera.last_heartbeat = time.time()
+
+        return True
+
+
+    # --------------------------------------------------
+    # LATENCY
+    # --------------------------------------------------
+
+    def update_latency(
+        self,
+        camera_id: str,
+        session_id: str,
+        latency_ms: float,
+    ) -> bool:
+
+        if not self.validate_session(
+            camera_id,
+            session_id,
+        ):
+            return False
+
+        if latency_ms < 0:
+            return False
+
+        camera = self.cameras[camera_id]
+
+        # Ignore obviously invalid measurements.
+        if latency_ms > 60_000:
+            return False
+
+        camera.latency_samples.append(
+            latency_ms
+        )
+
+        # Keep only the latest 10 samples.
+        if len(
+            camera.latency_samples
+        ) > 10:
+
+            camera.latency_samples.pop(0)
+
+        camera.latency_ms = (
+            sum(camera.latency_samples) /
+            len(camera.latency_samples)
+        )
+
+        camera.last_latency_time = time.time()
+
+        self.notify_monitor_update()
 
         return True
 
@@ -372,6 +441,8 @@ class MultiCamState:
                     "websocket_connected": False,
                     "frames_received": 0,
                     "estimated_fps": 0.0,
+                    "latency_ms": None,
+                    "last_latency_time": None,
                     "last_frame_time": None,
                     "last_heartbeat": None,
                 }
@@ -392,6 +463,12 @@ class MultiCamState:
                 ),
                 "estimated_fps": (
                     camera.estimated_fps
+                ),
+                "latency_ms": (
+                    camera.latency_ms
+                ),
+                "last_latency_time": (
+                    camera.last_latency_time
                 ),
                 "last_frame_time": (
                     camera.last_frame_time

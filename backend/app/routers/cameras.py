@@ -219,12 +219,70 @@ async def camera_websocket(
 
             message_type = data.get("type")
 
+
+            # ------------------------------------------
+            # HEARTBEAT
+            # ------------------------------------------
+
             if message_type == "heartbeat":
 
                 await websocket.send_json({
                     "type": "heartbeat_ack",
                     "server_time": time.time(),
                 })
+
+
+            # ------------------------------------------
+            # LATENCY PING
+            # ------------------------------------------
+
+            elif message_type == "latency_ping":
+
+                client_time = data.get(
+                    "client_time"
+                )
+
+                await websocket.send_json({
+                    "type": "latency_pong",
+                    "client_time": client_time,
+                    "server_time": time.time(),
+                })
+
+
+            # ------------------------------------------
+            # LATENCY RESULT
+            # ------------------------------------------
+
+            elif message_type == "latency_report":
+
+                latency_ms = data.get(
+                    "latency_ms"
+                )
+
+                if not isinstance(
+                    latency_ms,
+                    (int, float),
+                ):
+
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": (
+                            "latency_ms must be numeric"
+                        ),
+                    })
+
+                    continue
+
+                multicam_state.update_latency(
+                    camera_id,
+                    session_id,
+                    float(latency_ms),
+                )
+
+
+            # ------------------------------------------
+            # STATUS REQUEST
+            # ------------------------------------------
 
             elif message_type == "status_request":
 
@@ -240,6 +298,11 @@ async def camera_websocket(
                         )
                     ),
                 })
+
+
+            # ------------------------------------------
+            # UNKNOWN
+            # ------------------------------------------
 
             else:
 
