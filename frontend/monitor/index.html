@@ -18,7 +18,7 @@
 
 
 <body class="min-h-screen bg-slate-100 text-slate-900">
-
+<div id="navbar-container"></div>
     <main
         class="mx-auto max-w-7xl p-4 md:p-8"
     >
@@ -187,7 +187,46 @@
 
     </main>
 
+<script>
 
+async function loadNavbar() {
+
+    const container =
+        document.getElementById(
+            "navbar-container"
+        );
+
+    try {
+
+        const response =
+            await fetch("/navbar");
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Could not load navbar"
+            );
+
+        }
+
+        container.innerHTML =
+            await response.text();
+
+    } catch (error) {
+
+        console.error(
+            "Navbar loading failed:",
+            error
+        );
+
+    }
+
+}
+
+
+loadNavbar();
+
+</script>
     <script src="/monitor.js"></script>
 
 </body>

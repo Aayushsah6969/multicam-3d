@@ -1,0 +1,8 @@
+the video/multi-media was not allowed by phone browser to transfer through a http protocol since the site was hosted in my laptop, localhost, so for this we did something certificates/cert.pem and key.pem and this worked. 
+
+what is use of import asyncio
+
+server start:
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 \
+  --ssl-keyfile certificates/key.pem \
+  --ssl-certfile certificates/cert.pem

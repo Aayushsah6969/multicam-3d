@@ -11,6 +11,12 @@ CAMERA_CLIENT_PATH = CAMERA_CLIENT_DIR / "index.html"
 MONITOR_DIR = FRONTEND_DIR / "monitor"
 MONITOR_PATH = MONITOR_DIR / "index.html"
 
+SHARED_DIR = FRONTEND_DIR / "shared"
+NAVBAR_PATH = SHARED_DIR / "navbar.html"
+
+HOME_DIR = FRONTEND_DIR / "home"
+HOME_PATH = HOME_DIR / "index.html"
+
 
 # --------------------------------------------------
 # CAMERA CONFIGURATION

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MultiCam-3D</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <!-- Shared Navbar -->
+
+    <div id="navbar-container"></div>
+
+
+    <!-- Main Content -->
+
+    <main
+        class="mx-auto max-w-7xl px-6 py-10"
+    >
+
+        <!-- Header -->
+
+        <section
+            class="mb-10"
+        >
+
+            <p
+                class="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600"
+            >
+                Multi-Camera Infrastructure
+            </p>
+
+            <h1
+                class="text-3xl font-bold tracking-tight sm:text-4xl"
+            >
+                MultiCam-3D Control Center
+            </h1>
+
+            <p
+                class="mt-3 max-w-3xl text-base leading-7 text-slate-600"
+            >
+                Multi-smartphone camera capture infrastructure
+                for real-time streaming, monitoring, synchronization,
+                and future multi-view 3D reconstruction.
+            </p>
+
+        </section>
+
+
+        <!-- Quick Navigation -->
+
+        <section>
+
+            <div
+                class="mb-5 flex items-center justify-between"
+            >
+
+                <h2
+                    class="text-xl font-semibold"
+                >
+                    System
+                </h2>
+
+                <span
+                    id="server-status"
+                    class="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
+                >
+                    Checking server...
+                </span>
+
+            </div>
+
+
+            <div
+                class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            >
+
+                <!-- Camera -->
+
+                <a
+                    href="/camera"
+                    class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                >
+
+                    <div
+                        class="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-lg"
+                    >
+                        📷
+                    </div>
+
+                    <h3
+                        class="font-semibold group-hover:text-blue-600"
+                    >
+                        Camera Client
+                    </h3>
+
+                    <p
+                        class="mt-2 text-sm leading-6 text-slate-600"
+                    >
+                        Connect a smartphone camera and start
+                        streaming to the MultiCam-3D server.
+                    </p>
+
+                </a>
+
+
+                <!-- Monitor -->
+
+                <a
+                    href="/monitor"
+                    class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                >
+
+                    <div
+                        class="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-lg"
+                    >
+                        📺
+                    </div>
+
+                    <h3
+                        class="font-semibold group-hover:text-blue-600"
+                    >
+                        Live Monitor
+                    </h3>
+
+                    <p
+                        class="mt-2 text-sm leading-6 text-slate-600"
+                    >
+                        View connected cameras, live frames,
+                        FPS, connection state, and stream status.
+                    </p>
+
+                </a>
+
+
+                <!-- API Status -->
+
+                <a
+                    href="/api/status"
+                    target="_blank"
+                    class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                >
+
+                    <div
+                        class="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-lg"
+                    >
+                        ⚙️
+                    </div>
+
+                    <h3
+                        class="font-semibold group-hover:text-blue-600"
+                    >
+                        API Status
+                    </h3>
+
+                    <p
+                        class="mt-2 text-sm leading-6 text-slate-600"
+                    >
+                        View the current system state and
+                        detailed information about camera sessions.
+                    </p>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- System Information -->
+
+        <section
+            class="mt-10 rounded-xl border border-slate-200 bg-white p-6"
+        >
+
+            <h2
+                class="text-xl font-semibold"
+            >
+                Server Information
+            </h2>
+
+
+            <div
+                class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+
+                <div
+                    class="rounded-lg bg-slate-50 p-4"
+                >
+
+                    <p
+                        class="text-xs font-medium uppercase tracking-wide text-slate-500"
+                    >
+                        Server
+                    </p>
+
+                    <p
+                        id="info-server"
+                        class="mt-2 font-semibold"
+                    >
+                        Checking...
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="rounded-lg bg-slate-50 p-4"
+                >
+
+                    <p
+                        class="text-xs font-medium uppercase tracking-wide text-slate-500"
+                    >
+                        Max Cameras
+                    </p>
+
+                    <p
+                        id="info-max-cameras"
+                        class="mt-2 font-semibold"
+                    >
+                        —
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="rounded-lg bg-slate-50 p-4"
+                >
+
+                    <p
+                        class="text-xs font-medium uppercase tracking-wide text-slate-500"
+                    >
+                        Connected
+                    </p>
+
+                    <p
+                        id="info-connected"
+                        class="mt-2 font-semibold"
+                    >
+                        —
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="rounded-lg bg-slate-50 p-4"
+                >
+
+                    <p
+                        class="text-xs font-medium uppercase tracking-wide text-slate-500"
+                    >
+                        Version
+                    </p>
+
+                    <p
+                        id="info-version"
+                        class="mt-2 font-semibold"
+                    >
+                        0.3.0
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Available API Endpoints -->
+
+        <section
+            class="mt-10"
+        >
+
+            <h2
+                class="mb-5 text-xl font-semibold"
+            >
+                Available Endpoints
+            </h2>
+
+
+            <div
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white"
+            >
+
+                <div
+                    class="grid grid-cols-12 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                >
+
+                    <div class="col-span-3">
+                        Method
+                    </div>
+
+                    <div class="col-span-4">
+                        Endpoint
+                    </div>
+
+                    <div class="col-span-5">
+                        Description
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-12 border-b border-slate-100 px-5 py-4 text-sm"
+                >
+
+                    <div class="col-span-3">
+                        <span
+                            class="rounded bg-green-50 px-2 py-1 text-xs font-semibold text-green-700"
+                        >
+                            GET
+                        </span>
+                    </div>
+
+                    <div class="col-span-4 font-mono">
+                        /
+                    </div>
+
+                    <div class="col-span-5 text-slate-600">
+                        MultiCam-3D control center
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-12 border-b border-slate-100 px-5 py-4 text-sm"
+                >
+
+                    <div class="col-span-3">
+                        <span
+                            class="rounded bg-green-50 px-2 py-1 text-xs font-semibold text-green-700"
+                        >
+                            GET
+                        </span>
+                    </div>
+
+                    <div class="col-span-4 font-mono">
+                        /health
+                    </div>
+
+                    <div class="col-span-5 text-slate-600">
+                        Basic server health check
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-12 border-b border-slate-100 px-5 py-4 text-sm"
+                >
+
+                    <div class="col-span-3">
+                        <span
+                            class="rounded bg-green-50 px-2 py-1 text-xs font-semibold text-green-700"
+                        >
+                            GET
+                        </span>
+                    </div>
+
+                    <div class="col-span-4 font-mono">
+                        /api/status
+                    </div>
+
+                    <div class="col-span-5 text-slate-600">
+                        Detailed system and camera status
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-12 border-b border-slate-100 px-5 py-4 text-sm"
+                >
+
+                    <div class="col-span-3">
+                        <span
+                            class="rounded bg-green-50 px-2 py-1 text-xs font-semibold text-green-700"
+                        >
+                            GET
+                        </span>
+                    </div>
+
+                    <div class="col-span-4 font-mono">
+                        /camera
+                    </div>
+
+                    <div class="col-span-5 text-slate-600">
+                        Smartphone camera client
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-12 px-5 py-4 text-sm"
+                >
+
+                    <div class="col-span-3">
+                        <span
+                            class="rounded bg-green-50 px-2 py-1 text-xs font-semibold text-green-700"
+                        >
+                            GET
+                        </span>
+                    </div>
+
+                    <div class="col-span-4 font-mono">
+                        /monitor
+                    </div>
+
+                    <div class="col-span-5 text-slate-600">
+                        Live multi-camera monitoring dashboard
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="/home.js"></script>
+
+</body>
+
+</html>
